@@ -179,17 +179,25 @@ class AStar:
             for child in children:
                 if child not in self._CLOSED:
                     child.set_parent(node)
-                    child.set_cost(child._g)
+                    child.set_cost(child._g + self.heuristicCalculation(child))
                     heapq.heappush(OPEN, child)
                     self._CLOSED.append(child)
                 else:
                     currentCost = child.get_cost()
-                    if  currentCost > child._g:
-                        child.set_cost = child._g
+                    if  currentCost > (child._g + self.heuristicCalculation(child)):
+                        child.set_cost = child._g + self.heuristicCalculation(child)
                         child.set_parent(node)
                         heapq.heappush(OPEN, child)
         
         return(None, -1, nodesExpanded)
+    
+    def heuristicCalculation(self, node):
+        delX = abs(self._goal._x - node._x)
+        delY = abs(self._goal._y - node._y)
+
+        h = 1.5*min(delX, delY) + abs(delX - delY)
+
+        return h
     
     def get_closed_data(self):
 
