@@ -102,4 +102,95 @@ class State:
         Sets the cost of the state; the cost is determined by the search algorithm 
         """
         self._cost = cost
+
+class Dijkstra:
+
+    def __init__(self, start, goal, map):
+        self._start = start
+        self._goal = goal
+        self._map = map
+        self._CLOSED = []
+
+    def RunDijkstra(self):
+
+        OPEN = []
+        nodesExpanded = 0
+
+        heapq.heappush(OPEN, self._start)
+        self._CLOSED.append(self._start)
+
+        while len(OPEN) > 0:
+            node = (heapq.heappop(OPEN))
+            if node == self._goal:
+                path = []
+                cost = node.get_cost()
+                while node is not None:
+                    path.append(node)
+                    node = node.get_parent()
+                path = path.reverse()
+                return(path, cost , path)
+            children = self._map.successors(node)
+            nodesExpanded += 1
+            for child in children:
+                if child not in self._CLOSED:
+                    child.set_parent(node)
+                    child.set_cost(child._g)
+                    heapq.heappush(OPEN, child)
+                    self._CLOSED.append(child)
+                else:
+                    currentCost = child.get_cost()
+                    if  currentCost > child._g:
+                        child.set_cost = child._g
+                        child.set_parent(node)
+                        heapq.heappush(OPEN, child)
+        
+        return(None, -1, nodesExpanded)
+    def get_closed_data(self):
+
+        return self._CLOSED
+class AStar:
+
+    def __init__(self, start, goal, map):
+        self._start = start
+        self._goal = goal
+        self._map = map
+        self._CLOSED = []
+
+    def RunAStar(self):
+
+        OPEN = []
+        nodesExpanded = 0
+
+        heapq.heappush(OPEN, self._start)
+        self._CLOSED.append(self._start)
+
+        while len(OPEN) > 0:
+            node = (heapq.heappop(OPEN))
+            if node == self._goal:
+                path = []
+                cost = node.get_cost()
+                while node is not None:
+                    path.append(node)
+                    node = node.get_parent()
+                path = path.reverse()
+                return(path, cost , path)
+            children = self._map.successors(node)
+            nodesExpanded += 1
+            for child in children:
+                if child not in self._CLOSED:
+                    child.set_parent(node)
+                    child.set_cost(child._g)
+                    heapq.heappush(OPEN, child)
+                    self._CLOSED.append(child)
+                else:
+                    currentCost = child.get_cost()
+                    if  currentCost > child._g:
+                        child.set_cost = child._g
+                        child.set_parent(node)
+                        heapq.heappush(OPEN, child)
+        
+        return(None, -1, nodesExpanded)
     
+    def get_closed_data(self):
+
+        return self._CLOSED

@@ -3,6 +3,7 @@ import math
 from search.algorithms import State
 import numpy as np
 import random
+import matplotlib
 
 class Map:
     """
@@ -75,7 +76,7 @@ class Map:
                 if data_plot[i][j] == 0:
                     data_plot[i][j] = -100
 
-        for _, state in closed_data.items():
+        for state in closed_data:
             data_plot[state.get_y()][state.get_x()] = 1
 
         data_plot[start.get_y()][start.get_x()] = -50

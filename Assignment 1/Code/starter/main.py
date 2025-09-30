@@ -34,8 +34,6 @@ def main():
     test_instances = "test-instances/testinstances.txt"
                               
     gridded_map = Map("dao-map/brc000d.map")
-    dijkstra = Dijkstra(gridded_map)
-    astar = AStar(gridded_map)
     
     nodes_expanded_dijkstra = []  
     nodes_expanded_astar = []
@@ -59,9 +57,10 @@ def main():
     for i in range(0, len(start_states)):    
         start = start_states[i]
         goal = goal_states[i]
-    
+
         time_start = time.time()
-        path, cost, expanded_diskstra = None, None, None # Replace the None, None, None with a call to Dijkstra's algorithm
+        dijkstra = Dijkstra(start, goal, gridded_map)
+        path, cost, expanded_diskstra = dijkstra.RunDijkstra()
         time_end = time.time()
         nodes_expanded_dijkstra.append(expanded_diskstra)
         time_dijkstra.append(time_end - time_start)
@@ -80,7 +79,8 @@ def main():
         goal = goal_states[i]
     
         time_start = time.time()
-        path, cost, expanded_astar = None, None, None # Replace the None, None, None with a call to A*
+        astar = AStar(start, goal, gridded_map)
+        path, cost, expanded_astar = astar.RunAStar()
         time_end = time.time()
 
         nodes_expanded_astar.append(expanded_astar)
@@ -95,11 +95,9 @@ def main():
             print("Solution cost expected: ", solution_costs[i])
             print("Is the path correct?", verified_path)
             print()
+        print("here")
 
-        gridded_map.plot_map(dijkstra.get_closed_data(), start, goal, 'solution-maps/dijkstra_' + str(i + 1))
-        gridded_map.plot_map(astar.get_closed_data(), start, goal, 'solution-maps/astar_' + str(i + 1))
-
-
+    print("made it here")
     from search.plot_results import PlotResults
     plotter = PlotResults()
     plotter.plot_results(nodes_expanded_astar, nodes_expanded_dijkstra, "Nodes Expanded (A*)", "Nodes Expanded (Dijkstra)", "nodes_expanded")
