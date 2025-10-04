@@ -74,6 +74,8 @@ def main():
             print("Solution cost expected: ", solution_costs[i])
             print("Is the path correct?", verified_path)
             print()    
+        
+        print("here")
 
         start = start_states[i]
         goal = goal_states[i]
@@ -95,9 +97,7 @@ def main():
             print("Solution cost expected: ", solution_costs[i])
             print("Is the path correct?", verified_path)
             print()
-        print("here")
 
-    print("made it here")
     from search.plot_results import PlotResults
     plotter = PlotResults()
     plotter.plot_results(nodes_expanded_astar, nodes_expanded_dijkstra, "Nodes Expanded (A*)", "Nodes Expanded (Dijkstra)", "nodes_expanded")
