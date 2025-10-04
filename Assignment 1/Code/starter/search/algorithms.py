@@ -102,10 +102,6 @@ class State:
         Sets the cost of the state; the cost is determined by the search algorithm 
         """
         self._cost = cost
-    
-    def __hash__(self):
-        coordinates = (self.get_x, self.get_y)
-        return (hash(coordinates))
 
 class Dijkstra:
 
@@ -190,13 +186,7 @@ class AStar:
                     heapq.heappush(OPEN, child)
                     self._CLOSED[hash_value] = child
                 else:
-                    currentCost = self._CLOSED[hash_value].get_cost()
-                    if currentCost == (child._g + self.heuristicCalculation(child)):
-                        g = self._CLOSED[hash_value].get_g()
-                        if g > child._g:
-                            self._CLOSED[hash_value].set_cost(child._g + self.heuristicCalculation(child))
-                            self._CLOSED[hash_value].set_parent(node)
-                            heapq.heappush(OPEN, child)
+                    currentCost = self._CLOSED.get(hash_value).get_cost()
                     if  currentCost > (child._g + self.heuristicCalculation(child)):
                         self._CLOSED[hash_value].set_cost(child._g + self.heuristicCalculation(child))
                         self._CLOSED[hash_value].set_parent(node)
