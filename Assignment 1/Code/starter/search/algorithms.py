@@ -46,7 +46,7 @@ class State:
         hash function for the problem (i.e., no two states will have the same hash value). This function
         is used to implement the CLOSED list of the algorithms. 
         """
-        return self._y * State.map_width + self._x
+        return hash((self._x, self._y))
     
     def __eq__(self, other):
         """
@@ -117,19 +117,19 @@ class Dijkstra:
         nodesExpanded = 0
 
         heapq.heappush(OPEN, self._start)
-        self._CLOSED[(self._start).state_hash()] = self._start
+        self._CLOSED[self._start.state_hash()] = self._start
 
         while len(OPEN) > 0:
             node = (heapq.heappop(OPEN))
             if node == self._goal:
                 path = []
-                cost = node.get_cost()
+                cost = node.get_g()
                 while node is not None:
                     path.append(node)
                     hash_value = node.state_hash()
                     node = self._CLOSED[hash_value].get_parent()
                 path = path.reverse()
-                return(path, cost , path)
+                return(path, cost ,nodesExpanded)
             children = self._map.successors(node)
             nodesExpanded += 1
             for child in children:
@@ -164,18 +164,21 @@ class AStar:
         nodesExpanded = 0
 
         heapq.heappush(OPEN, self._start) 
-        self._CLOSED[(self._start).state_hash()] = self._start
+        self._CLOSED[self._start.state_hash()] = self._start
 
         while len(OPEN) > 0:
             node = (heapq.heappop(OPEN))
             if node == self._goal:
                 path = []
+                node.set_cost(node._g)
                 cost = node.get_cost()
                 while node is not None:
+                    hash_value = node.state_hash()
+                    node = self._CLOSED[hash_value]
                     path.append(node)
                     node = node.get_parent()
                 path = path.reverse()
-                return(path, cost , path)
+                return(path, cost, nodesExpanded)
             children = self._map.successors(node)
             nodesExpanded += 1
             for child in children:
@@ -186,10 +189,11 @@ class AStar:
                     heapq.heappush(OPEN, child)
                     self._CLOSED[hash_value] = child
                 else:
-                    currentCost = self._CLOSED.get(hash_value).get_cost()
+                    currentCost = self._CLOSED[hash_value].get_cost()
                     if  currentCost > (child._g + self.heuristicCalculation(child)):
+                        self._CLOSED[hash_value].set_g(child._g)
                         self._CLOSED[hash_value].set_cost(child._g + self.heuristicCalculation(child))
-                        self._CLOSED[hash_value].set_parent(node)
+                        self._CLOSED[hash_value].set_parent(self._CLOSED[node.state_hash()])
                         heapq.heappush(OPEN, child)
         
         return(None, -1, nodesExpanded)
