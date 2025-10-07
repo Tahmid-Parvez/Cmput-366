@@ -134,7 +134,11 @@ class Dijkstra:
             nodesExpanded += 1
             for child in children:
                 hash_value = child.state_hash()
-                if hash_value not in self._CLOSED:
+                match = False
+                for key in self._CLOSED.keys():
+                    if hash_value == key:
+                        match = True
+                if match == False:
                     child.set_parent(node)
                     child.set_cost(child._g)
                     heapq.heappush(OPEN, child)
@@ -183,7 +187,12 @@ class AStar:
             nodesExpanded += 1
             for child in children:
                 hash_value = child.state_hash()
-                if hash_value not in self._CLOSED:
+                match = False
+                for key in self._CLOSED.keys():
+                    if hash_value == key:
+                        match = True
+                        break
+                if match == False:
                     child.set_parent(node)
                     child.set_cost(child._g + self.heuristicCalculation(child))
                     heapq.heappush(OPEN, child)
@@ -194,6 +203,7 @@ class AStar:
                         self._CLOSED[hash_value].set_g(child._g)
                         self._CLOSED[hash_value].set_cost(child._g + self.heuristicCalculation(child))
                         self._CLOSED[hash_value].set_parent(self._CLOSED[node.state_hash()])
+                        child.set_cost(child.get_cost() + self.heuristicCalculation(child))
                         heapq.heappush(OPEN, child)
         
         return(None, -1, nodesExpanded)
