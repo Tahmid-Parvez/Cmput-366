@@ -75,7 +75,7 @@ def main():
             print("Is the path correct?", verified_path)
             print()    
         
-        print("here")
+        print("next is AStar")
 
         start = start_states[i]
         goal = goal_states[i]

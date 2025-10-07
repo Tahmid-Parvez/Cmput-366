@@ -134,14 +134,11 @@ class Dijkstra:
             nodesExpanded += 1
             for child in children:
                 hash_value = child.state_hash()
-                match = False
-                for key in self._CLOSED.keys():
-                    if hash_value == key:
-                        match = True
-                if match == False:
+                if hash_value not in self._CLOSED:
                     child.set_parent(node)
                     child.set_cost(child._g)
                     heapq.heappush(OPEN, child)
+                    heapq.heapify(OPEN)
                     self._CLOSED[hash_value] = child
                 else:
                     currentCost = self._CLOSED[hash_value].get_cost()
@@ -149,6 +146,7 @@ class Dijkstra:
                         self._CLOSED[hash_value].set_cost(child._g)
                         self._CLOSED[hash_value].set_parent(node)
                         heapq.heappush(OPEN, child)
+                        heapq.heapify(OPEN)
         
         return(None, -1, nodesExpanded)
     def get_closed_data(self):
@@ -187,15 +185,11 @@ class AStar:
             nodesExpanded += 1
             for child in children:
                 hash_value = child.state_hash()
-                match = False
-                for key in self._CLOSED.keys():
-                    if hash_value == key:
-                        match = True
-                        break
-                if match == False:
+                if hash_value not in self._CLOSED:
                     child.set_parent(node)
                     child.set_cost(child._g + self.heuristicCalculation(child))
                     heapq.heappush(OPEN, child)
+                    heapq.heapify(OPEN)
                     self._CLOSED[hash_value] = child
                 else:
                     currentCost = self._CLOSED[hash_value].get_cost()
@@ -203,8 +197,9 @@ class AStar:
                         self._CLOSED[hash_value].set_g(child._g)
                         self._CLOSED[hash_value].set_cost(child._g + self.heuristicCalculation(child))
                         self._CLOSED[hash_value].set_parent(self._CLOSED[node.state_hash()])
-                        child.set_cost(child.get_cost() + self.heuristicCalculation(child))
+                        child.set_cost(child._g + self.heuristicCalculation(child))
                         heapq.heappush(OPEN, child)
+                        heapq.heapify(OPEN)
         
         return(None, -1, nodesExpanded)
     
