@@ -74,8 +74,6 @@ def main():
             print("Solution cost expected: ", solution_costs[i])
             print("Is the path correct?", verified_path)
             print()    
-        
-        print("next is AStar")
 
         start = start_states[i]
         goal = goal_states[i]
