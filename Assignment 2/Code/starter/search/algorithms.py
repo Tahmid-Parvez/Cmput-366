@@ -139,7 +139,12 @@ class CBSState:
         """
         Computes the cost of a CBS state. Assumes the sum of the cost of the paths as the objective function.
         """
-        pass
+        astar = AStar(self._map)
+        CBScost = 0
+        for i in self._paths:
+            cost,path = astar.search(self._starts[i],self._goals[i],self._constraints[i])
+            CBScost += cost
+            self._paths[i] = path
     
     def is_solution(self):
         """
