@@ -145,6 +145,7 @@ class CBSState:
             cost,path = astar.search(self._starts[i],self._goals[i],self._constraints[i])
             CBScost += cost
             self._paths[i] = path
+        self.set_cost(CBScost)
     
     def is_solution(self):
         """
@@ -153,18 +154,31 @@ class CBSState:
         """
         for i in range(len(self._k)):
             path = self._paths[i]
-            for j in range(len(self._k) - i):
+            for j in range(i, len(self._k) - i):
                 path2 = self._paths[j]
                 for k in range(len(path)):
                     if path[k] == path2[k]:
-                        return False, ((k._get_x, k._get_y), k._get_g)
+                        return False, (path[k], path[k].get_g, i, j)
         return True, None
         
     def successors(self):
         """
         Generates the two children of a CBS state that doesn't represent a solution.
         """
-        pass
+        solution, constraint = self.is_solution()
+        if solution == False:
+            """create the nodes"""
+
+            child1 = CBSState(self._map, self._starts, self._goals)
+            child1.set_constraint(constraint[0], constraint[1], constraint[3])
+
+            child2 = CBSState(self._map, self._starts, self._goals)
+            child2.set_constraint(constraint[0], constraint[1], constraint[4])
+            
+            return [child1, child2]
+        else:
+            return None
+
 
     def set_constraint(self, conflict_state, conflict_time, agent):
         """
