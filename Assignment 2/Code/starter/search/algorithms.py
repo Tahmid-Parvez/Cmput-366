@@ -151,8 +151,15 @@ class CBSState:
         Verifies whether a CBS state is a solution. If it isn't, it returns False and a tuple with 
         the conflicting state and time step; returns True, None otherwise. 
         """
-        pass
-
+        for i in range(len(self._k)):
+            path = self._paths[i]
+            for j in range(len(self._k) - i):
+                path2 = self._paths[j]
+                for k in range(len(path)):
+                    if path[k] == path2[k]:
+                        return False, ((k._get_x, k._get_y), k._get_g)
+        return True, None
+        
     def successors(self):
         """
         Generates the two children of a CBS state that doesn't represent a solution.
