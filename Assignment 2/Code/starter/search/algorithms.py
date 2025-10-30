@@ -140,8 +140,8 @@ class CBSState:
         Computes the cost of a CBS state. Assumes the sum of the cost of the paths as the objective function.
         """
         astar = AStar(self._map)
-        CBScost = 0
-        for i in self._paths:
+        CBScost = 1
+        for i in range(self._k):
             cost,path = astar.search(self._starts[i],self._goals[i],self._constraints[i])
             CBScost += cost
             self._paths[i] = path
@@ -152,9 +152,9 @@ class CBSState:
         Verifies whether a CBS state is a solution. If it isn't, it returns False and a tuple with 
         the conflicting state and time step; returns True, None otherwise. 
         """
-        for i in range(len(self._k)):
+        for i in range(self._k):
             path = self._paths[i]
-            for j in range(i, len(self._k) - i):
+            for j in range(i, self._k - i):
                 path2 = self._paths[j]
                 for k in range(len(path)):
                     if path[k] == path2[k]:
@@ -166,19 +166,17 @@ class CBSState:
         Generates the two children of a CBS state that doesn't represent a solution.
         """
         solution, constraint = self.is_solution()
-        if solution == False:
-            """create the nodes"""
 
-            child1 = CBSState(self._map, self._starts, self._goals)
-            child1.set_constraint(constraint[0], constraint[1], constraint[3])
+        child1 = CBSState(self._map, self._starts, self._goals)
+        child1.set_constraint(constraint[0], constraint[1], constraint[2])
+        child1.compute_cost()
 
-            child2 = CBSState(self._map, self._starts, self._goals)
-            child2.set_constraint(constraint[0], constraint[1], constraint[4])
-            
-            return [child1, child2]
-        else:
-            return None
 
+        child2 = CBSState(self._map, self._starts, self._goals)
+        child2.set_constraint(constraint[0], constraint[1], constraint[3])
+        child2.compute_cost()
+        
+        return [child1, child2]
 
     def set_constraint(self, conflict_state, conflict_time, agent):
         """
@@ -212,8 +210,16 @@ class CBS():
         """
         Performs CBS search for the problem defined in start.
         """
-        return None, None
-        
+
+        CBSNodes = [start]
+        start.compute_cost()
+        node = CBSNodes[0]
+        CBSNodes.remove(node)
+        children = node.successors()
+        for child in children:
+            if child.is_solution:
+                return child._paths, child.get_cost()
+
 class AStar():
 
     def __init__(self, gridded_map):
